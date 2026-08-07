@@ -14,7 +14,7 @@ export class IngestionRunRepository implements IngestionRunRepositoryInterface {
       const row = await this.prisma.ingestionRun.create({ data: { status: 'running' } });
       return toDomain(row);
     } catch (error) {
-      throw new PersistenceError('Falha ao registrar início da ingestão', {}, error);
+      throw new PersistenceError('Failed to register ingestion start', {}, error);
     }
   }
 
@@ -34,7 +34,7 @@ export class IngestionRunRepository implements IngestionRunRepositoryInterface {
 
       return toDomain(row);
     } catch (error) {
-      throw new PersistenceError('Falha ao registrar fim da ingestão', { id }, error);
+      throw new PersistenceError('Failed to register ingestion finish', { id }, error);
     }
   }
 
@@ -43,7 +43,7 @@ export class IngestionRunRepository implements IngestionRunRepositoryInterface {
       const row = await this.prisma.ingestionRun.findFirst({ orderBy: { startedAt: 'desc' } });
       return row ? toDomain(row) : null;
     } catch (error) {
-      throw new PersistenceError('Falha ao consultar execuções de ingestão', {}, error);
+      throw new PersistenceError('Failed to consult ingestion runs', {}, error);
     }
   }
 }

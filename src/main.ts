@@ -16,23 +16,23 @@ async function start(): Promise<void> {
   if (config.INGEST_ON_STARTUP) {
     const ingestionService = app.diContainer.resolve<IngestionService>('ingestionService');
 
-    ingestionService.run().catch((error) => logger.error({ err: error }, 'Ingestão de startup falhou'));
+    ingestionService.run().catch((error) => logger.error({ err: error }, 'ingestion failed'));
   }
 
   await app.listen({ port: config.PORT, host: config.HOST });
 
-  logger.info({ url: `http://${config.HOST}:${config.PORT}/graphql` }, 'Serviço pronto');
+  logger.info({ url: `http://${config.HOST}:${config.PORT}/graphql` }, 'Service ready');
 
   const shutdown = async (signal: NodeJS.Signals) => {
-    logger.info({ signal }, 'Encerrando o serviço');
+    logger.info({ signal }, 'Finished service');
 
     try {
       await app.close();
       await prisma.$disconnect();
-      logger.info({ signal }, 'Serviço encerrado com sucesso');
+      logger.info({ signal }, 'Service closed successfully');
       process.exit(0);
     } catch (error) {
-      logger.error({ signal, err: error }, 'Falha ao encerrar o serviço');
+      logger.error({ signal, err: error }, 'Failed to close the service');
       process.exit(1);
     }
   };
@@ -53,6 +53,6 @@ process.on('uncaughtException', (error) => {
 });
 
 start().catch((error) => {
-  logger.fatal({ err: error, message: toErrorMessage(error) }, 'Falha ao iniciar o serviço');
+  logger.fatal({ err: error, message: toErrorMessage(error) }, 'Failed to start the service');
   process.exit(1);
 });

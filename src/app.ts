@@ -130,7 +130,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<AppInstan
     const statusCode = error.statusCode && error.statusCode >= 400 ? error.statusCode : 500;
     return reply
       .status(statusCode)
-      .send({ code: 'INTERNAL_SERVER_ERROR', message: statusCode >= 500 ? 'Erro interno' : error.message });
+      .send({ code: 'INTERNAL_SERVER_ERROR', message: statusCode >= 500 ? 'Internal error' : error.message });
   });
 
   return app;

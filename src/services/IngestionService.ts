@@ -30,13 +30,13 @@ export class IngestionService {
     const startedAt = Date.now();
     const run = await this.ingestionRunRepository.start();
 
-    this.logger.info({ runId: run.id, limit: this.config.INGEST_MAKE_LIMIT }, 'Ingestão iniciada');
+    this.logger.info({ runId: run.id, limit: this.config.INGEST_MAKE_LIMIT }, 'Ingestion started');
 
     try {
       const allMakes = await this.vpicClient.getAllMakes();
       const makes = this.config.INGEST_MAKE_LIMIT > 0 ? allMakes.slice(0, this.config.INGEST_MAKE_LIMIT) : allMakes;
 
-      this.logger.info({ runId: run.id, available: allMakes.length, selected: makes.length }, 'Montadoras obtidas');
+      this.logger.info({ runId: run.id, available: allMakes.length, selected: makes.length }, 'Makes obtained');
 
       const failedMakeIds: number[] = [];
       const typesByMakeId = new Map<number, VehicleType[]>();

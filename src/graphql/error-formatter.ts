@@ -22,7 +22,7 @@ export function errorFormatter(execution: ExecutionWithErrors, context: Mercuriu
     const protocolErrors = getProtocolErrors(original);
 
     if (protocolErrors) {
-      logger.debug({ requestId, count: protocolErrors.length }, 'Query GraphQL inválida');
+      logger.debug({ requestId, count: protocolErrors.length }, 'Invalid GraphQL query');
 
       worstStatus = Math.max(worstStatus, 400);
 
@@ -41,7 +41,7 @@ export function errorFormatter(execution: ExecutionWithErrors, context: Mercuriu
     if (isAppError(original)) {
       logger.warn(
         { requestId, code: original.code, path: error.path, context: original.context },
-        'Erro de domínio no GraphQL',
+        'Domain error in GraphQL',
       );
 
       worstStatus = Math.max(worstStatus, original.statusCode);
@@ -57,7 +57,7 @@ export function errorFormatter(execution: ExecutionWithErrors, context: Mercuriu
     const httpError = getHttpError(original);
 
     if (httpError) {
-      logger.warn({ requestId, code: httpError.code, status: httpError.statusCode }, 'Requisição recusada');
+      logger.warn({ requestId, code: httpError.code, status: httpError.statusCode }, 'Request rejected');
 
       worstStatus = Math.max(worstStatus, httpError.statusCode);
       errors.push({
@@ -69,11 +69,11 @@ export function errorFormatter(execution: ExecutionWithErrors, context: Mercuriu
       continue;
     }
 
-    logger.error({ requestId, path: error.path, err: original ?? error }, 'Erro inesperado no GraphQL');
+    logger.error({ requestId, path: error.path, err: original ?? error }, 'Unexpected error in GraphQL');
 
     worstStatus = Math.max(worstStatus, 500);
     errors.push({
-      message: 'Erro interno ao processar a requisição',
+      message: 'Internal error when processing the request',
       path: error.path,
       extensions: { code: 'INTERNAL_SERVER_ERROR' },
     });

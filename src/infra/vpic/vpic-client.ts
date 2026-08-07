@@ -52,14 +52,14 @@ export class VpicClient implements VpicClientInterface {
 
         this.logger.warn(
           { source, url, attempt, maxAttempts, delay, err: error },
-          'Falha transitória ao consultar o vPIC; nova tentativa agendada',
+          'Transient failure when consulting the vPIC; new attempt scheduled',
         );
 
         await sleep(delay);
       }
     }
 
-    this.logger.error({ source, url, err: lastError }, 'Requisição ao vPIC falhou definitivamente');
+    this.logger.error({ source, url, err: lastError }, 'Request to vPIC failed definitively');
     throw lastError;
   }
 
@@ -75,7 +75,7 @@ export class VpicClient implements VpicClientInterface {
       });
 
       if (!response.ok) {
-        throw new UpstreamRequestError(`vPIC respondeu ${response.status}`, {
+        throw new UpstreamRequestError(`vPIC responded with ${response.status}`, {
           source,
           url,
           status: response.status,
@@ -86,7 +86,7 @@ export class VpicClient implements VpicClientInterface {
 
       const body = await response.text();
 
-      this.logger.debug({ source, url, attempt, bytes: body.length }, 'Resposta do vPIC recebida');
+      this.logger.debug({ source, url, attempt, bytes: body.length }, 'Response from vPIC received');
 
       return body;
     } catch (error) {
