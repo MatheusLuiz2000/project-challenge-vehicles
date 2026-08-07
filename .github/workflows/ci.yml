@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master, development]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    name: Lint, build e testes
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: vpic
+          POSTGRES_PASSWORD: vpic
+          POSTGRES_DB: vpic
+        ports:
+          - 5435:5432
+        options: >-
+          --health-cmd "pg_isready -U vpic -d vpic"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm lint
+
+      - run: pnpm build
+
+      - name: Aplicar migrations e checar drift contra o schema
+        run: |
+          pnpm exec prisma migrate deploy
+          pnpm exec prisma migrate diff \
+            --from-url "$DATABASE_URL" \
+            --to-schema-datamodel prisma/schema.prisma \
+            --exit-code
+        env:
+          DATABASE_URL: postgresql://vpic:vpic@localhost:5435/vpic?schema=public
+
+      - run: pnpm test
+        env:
+          TEST_DATABASE_URL: postgresql://vpic:vpic@localhost:5435/vpic?schema=test
+
+  docker:
+    name: Build da imagem Docker
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t vpic-graphql-service .

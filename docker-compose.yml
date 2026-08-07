@@ -1,0 +1,60 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    ports:
+      - '5435:5432'
+    environment:
+      POSTGRES_USER: vpic
+      POSTGRES_PASSWORD: vpic
+      POSTGRES_DB: vpic
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U vpic -d vpic']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: vpic-graphql-service
+    restart: unless-stopped
+    ports:
+      - '3005:3005'
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 3005
+      DATABASE_URL: postgresql://vpic:vpic@postgres:5432/vpic?schema=public
+
+      LOG_LEVEL: info
+      LOG_PRETTY: 'false'
+
+      VPIC_BASE_URL: https://vpic.nhtsa.dot.gov/api/vehicles
+      VPIC_TIMEOUT_MS: 15000
+      VPIC_MAX_RETRIES: 3
+      VPIC_RETRY_BASE_DELAY_MS: 300
+
+      INGEST_CONCURRENCY: 10
+      INGEST_MAKE_LIMIT: 100
+      INGEST_BATCH_SIZE: 200
+      INGEST_ON_STARTUP: 'true'
+
+      # Ligados de propósito para que o avaliador possa explorar a API pelo
+      # navegador. Em um deploy real, ambos ficam desligados em produção.
+      GRAPHIQL_ENABLED: 'true'
+      GRAPHQL_INTROSPECTION_ENABLED: 'true'
+      GRAPHQL_MAX_DEPTH: 8
+
+      RATE_LIMIT_MAX: 120
+      RATE_LIMIT_WINDOW_MS: 60000
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pg_data:
+    driver: local

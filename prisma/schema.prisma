@@ -1,0 +1,66 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Make {
+  makeId       Int               @id @map("make_id")
+  makeName     String            @map("make_name")
+  createdAt    DateTime          @default(now()) @map("created_at")
+  updatedAt    DateTime          @default(now()) @updatedAt @map("updated_at")
+  vehicleTypes MakeVehicleType[]
+
+  @@index([makeName])
+  @@map("makes")
+}
+
+model VehicleType {
+  typeId    Int               @id @map("type_id")
+  typeName  String            @map("type_name")
+  createdAt DateTime          @default(now()) @map("created_at")
+  updatedAt DateTime          @default(now()) @updatedAt @map("updated_at")
+  makes     MakeVehicleType[]
+
+  @@index([typeName])
+  @@map("vehicle_types")
+}
+
+model MakeVehicleType {
+  makeId Int @map("make_id")
+  typeId Int @map("type_id")
+
+  make        Make        @relation(fields: [makeId], references: [makeId], onDelete: Cascade)
+  vehicleType VehicleType @relation(fields: [typeId], references: [typeId], onDelete: Cascade)
+
+  @@id([makeId, typeId])
+  @@index([typeId])
+  @@map("make_vehicle_types")
+}
+
+enum IngestionStatus {
+  running
+  success
+  partial
+  failed
+
+  @@map("ingestion_status")
+}
+
+model IngestionRun {
+  id            String          @id @default(uuid())
+  status        IngestionStatus
+  startedAt     DateTime        @default(now()) @map("started_at")
+  finishedAt    DateTime?       @map("finished_at")
+  makesIngested Int             @default(0) @map("makes_ingested")
+  typesIngested Int             @default(0) @map("types_ingested")
+  failedMakeIds Int[]           @default([]) @map("failed_make_ids")
+  errorMessage  String?         @map("error_message")
+
+  @@index([status, startedAt(sort: Desc)])
+  @@index([startedAt(sort: Desc)])
+  @@map("ingestion_runs")
+}
